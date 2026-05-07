@@ -32,7 +32,7 @@ fun AppNavigation() {
             }
         }
         composable("createGoal") {
-            CreateGoalScreen(){
+            CreateGoalScreen() {
                 navController.popBackStack("home", false)
             }
         }

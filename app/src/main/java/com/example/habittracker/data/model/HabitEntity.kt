@@ -11,5 +11,6 @@ data class HabitEntity(
     val description: String,
     val duration:String,
     val targetValue:String,
-    val completedDates: String
+    val completedDates: String,
+    val sendReminders: Boolean,
 )

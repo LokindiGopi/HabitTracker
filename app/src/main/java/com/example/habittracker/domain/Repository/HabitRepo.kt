@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface HabitRepo {
     fun getHabits(): Flow<List<Habit>>
-    suspend fun addHabit(habit: Habit)
+    suspend fun addHabit(habit: Habit, onHabitInserted: (Long) -> Unit)
     suspend fun updateHabit(habit: Habit)
 }

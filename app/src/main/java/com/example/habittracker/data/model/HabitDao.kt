@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 interface HabitDao {
 
     @Insert
-    suspend fun addHabit(habitEntity: HabitEntity)
+    suspend fun addHabit(habitEntity: HabitEntity): Long
 
     @Query("select * from habits")
     fun getHabits(): Flow<List<HabitEntity>>

@@ -10,33 +10,53 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.builtins.UIntArraySerializer
 import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
-class HabitViewModel @Inject constructor(val addHabitUseCase: AddHabitUseCase,
-    val getHabitUseCase: GetHabitUseCase,val updateHabitUseCase: UpdateHabitUseCase): ViewModel() {
+class HabitViewModel @Inject constructor(
+    val addHabitUseCase: AddHabitUseCase,
+    val getHabitUseCase: GetHabitUseCase, val updateHabitUseCase: UpdateHabitUseCase
+) : ViewModel() {
 
     private val _habitResult = MutableStateFlow<UIState>(UIState.Loading)
-    val habitResult : StateFlow<UIState> = _habitResult
+    val habitResult: StateFlow<UIState> = _habitResult
 
     init {
         loadHabits()
     }
 
-    fun loadHabits(){
+    fun loadHabits() {
         viewModelScope.launch {
             val habits = getHabitUseCase()
             habits.collect {
-                _habitResult.value=UIState.Success(it)
+                _habitResult.value = UIState.Success(it)
             }
         }
     }
 
-    fun addHabit(name: String, desc: String,duration:String,targetValue:String) {
+    fun addHabit(
+        name: String,
+        desc: String,
+        duration: String,
+        targetValue: String,
+        sendReminders: Boolean,
+        onHabitInserted: (Long) -> Unit
+    ) {
         viewModelScope.launch {
-            addHabitUseCase(Habit(0, name, desc, duration,targetValue,emptyList()))
+            addHabitUseCase(
+                Habit(
+                    id = 0,
+                    name = name,
+                    description = desc,
+                    duration = duration,
+                    targetValue = targetValue,
+                    completedDates = emptyList(),
+                    sendReminders = sendReminders
+                )
+            ) {
+                onHabitInserted(it)
+            }
         }
     }
 
@@ -57,6 +77,7 @@ class HabitViewModel @Inject constructor(val addHabitUseCase: AddHabitUseCase,
             }
         }
     }
+
     private fun isSameDay(t1: Long, t2: Long): Boolean {
         val cal1 = Calendar.getInstance().apply { timeInMillis = t1 }
         val cal2 = Calendar.getInstance().apply { timeInMillis = t2 }

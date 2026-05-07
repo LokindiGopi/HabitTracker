@@ -16,7 +16,8 @@ fun HabitEntity.toDomain(): Habit {
             completedDates.split(",").map {
                 it.toLong()
             }
-        }
+        },
+        sendReminders = sendReminders
     )
 }
 
@@ -27,6 +28,7 @@ fun Habit.toEntity(): HabitEntity {
         description = description,
         duration = duration,
         targetValue = targetValue,
-        completedDates = completedDates.joinToString(",")
+        completedDates = completedDates.joinToString(","),
+        sendReminders = sendReminders
     )
 }

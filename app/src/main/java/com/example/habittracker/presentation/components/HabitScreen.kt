@@ -1,5 +1,7 @@
 package com.example.habittracker.presentation.components
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,12 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.presentation.viewmodel.HabitViewModel
@@ -60,6 +65,27 @@ fun HabitScreen(
     val state by viewModel.habitResult.collectAsState()
 
     //val showDialog = remember { mutableStateOf(false) }
+
+    val launcher =
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                // Permission granted, you can proceed with sending notifications
+            } else {
+                // Permission denied, handle accordingly (e.g., show a message to the user)
+            }
+        }
+
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -326,5 +352,17 @@ fun HabitItem(habit: Habit, onDailyProgressDone: () -> Unit, onCardClicked: () -
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HabitItemPreview() {
-    HabitItem(habit = Habit(1, "Daily Walk", "", "", "", emptyList()), onCardClicked = {}, onDailyProgressDone = {})
+    HabitItem(
+        habit = Habit(
+            1,
+            "Daily Walk",
+            "",
+            "",
+            "",
+            emptyList(),
+            false
+        ),
+        onCardClicked = {},
+        onDailyProgressDone = {}
+    )
 }

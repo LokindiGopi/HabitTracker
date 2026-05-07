@@ -15,8 +15,13 @@ class HabitRepoImpl @Inject constructor(val habitDao: HabitDao) : HabitRepo {
         return habitDao.getHabits().map { list -> list.map { it -> it.toDomain() } }
     }
 
-    override suspend fun addHabit(habit: Habit) {
-        habitDao.addHabit(habit.toEntity())
+    override suspend fun addHabit(habit: Habit, onHabitInserted: (Long) -> Unit) {
+        val habitInserted = habitDao.addHabit(habit.toEntity())
+        if(habitInserted == -1L) {
+            throw Exception("Failed to insert habit")
+        } else {
+            onHabitInserted(habitInserted)
+        }
     }
 
     override suspend fun updateHabit(habit: Habit) {
